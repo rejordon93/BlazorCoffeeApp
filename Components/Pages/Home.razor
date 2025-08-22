@@ -1,0 +1,147 @@
+﻿@page "/"
+@using BlazorCoffee.Models
+@using BlazorCoffee.Service
+@rendermode InteractiveServer
+
+<PageTitle>Brew Haven - Coffee Bar</PageTitle>
+
+<!-- Cart Counter -->
+<div class="position-fixed top-0 end-0 m-3" style="z-index: 1000;">
+    <span class="badge bg-primary fs-6 p-2">
+        Cart: @allMenuItems.Count
+    </span>
+</div>
+
+<!-- Hero Section -->
+<div class="hero-bg vh-100 d-flex align-items-center justify-content-center text-white">
+    <div class="container text-center">
+        <h1 class="display-1 fw-bold mb-4">☕ Brew Haven</h1>
+        <p class="lead mb-4">Crafting Perfect Moments, One Cup at a Time</p>
+        <button class="btn btn-warning btn-lg">
+            Order Your Perfect Cup
+        </button>
+    </div>
+</div>
+
+<!-- Menu Section -->
+<div class="container my-5" id="menu">
+    <div class="text-center mb-5">
+        <h2 class="display-4 fw-bold text-primary">Our Coffee Menu</h2>
+    </div>
+
+    <div class="row">
+        @foreach (var item in menuItems)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <img src="@item.ImageUrl" class="card-img-top" style="height: 200px; object-fit: cover;"
+                        alt="@item.Name">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@item.Name</h5>
+                        <p class="card-text flex-grow-1">@item.Description</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong class="text-success">$@item.Price.ToString("F2")</strong>
+                            <button class="btn btn-primary btn-sm" @onclick="@(() => AddToCart(item))">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+
+<style>
+    .hero-bg {
+        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+            url('https://images.unsplash.com/photo-1447933601403-0c6688de566e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+        background-size: cover;
+        background-position: center;
+    }
+
+    .card {
+        transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+
+@code {
+    private int cartItems = 0;
+    private MenuItem cartItem = new MenuItem();
+    private List<MenuItem> allMenuItems = new();
+
+    [Inject]
+    private MenuItemService menuItemService { get; set; } = default;
+
+    private string? message;
+    private List<MenuItem> menuItems = new()
+{
+new()
+{
+Name = "Classic Espresso",
+Description = "Rich, bold, and aromatic. Our signature espresso blend.",
+Price = 3.50m,
+ImageUrl = "https://images.unsplash.com/photo-1509042239860-f550ce710b93?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
+},
+new()
+{
+Name = "Creamy Cappuccino",
+Description = "Perfect balance of espresso, steamed milk, and foam.",
+Price = 4.25m,
+ImageUrl = "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
+},
+new()
+{
+Name = "Vanilla Latte",
+Description = "Smooth espresso with steamed milk and vanilla.",
+Price = 4.75m,
+ImageUrl = "https://images.unsplash.com/photo-1570197788417-0e82375c9371?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
+},
+new()
+{
+Name = "Iced Americano",
+Description = "Bold espresso over ice with cold water.",
+Price = 3.75m,
+ImageUrl = "https://images.unsplash.com/photo-1517701604599-bb29b565090c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
+},
+new()
+{
+Name = "Caramel Macchiato",
+Description = "Espresso with vanilla syrup, steamed milk, and caramel.",
+Price = 5.25m,
+ImageUrl = "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
+},
+new()
+{
+Name = "Mocha Delight",
+Description = "Rich chocolate meets bold espresso with whipped cream.",
+Price = 4.95m,
+ImageUrl = "https://images.unsplash.com/photo-1544787219-7f47ccb76574?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
+}
+};
+
+    protected override async Task OnInitializedAsync()
+    {
+        var itemsFromDb = await menuItemService.GetMenuItemsAsync();
+        allMenuItems = itemsFromDb;
+
+    }
+    private async Task AddToCart(MenuItem item)
+    {
+        // Add to database (optional)
+        await menuItemService.AddMenuItemAsync(item);
+
+        // Increment cart counter
+        cartItems++;
+
+        // Update UI
+        StateHasChanged();
+    }
+
+
+}

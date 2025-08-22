@@ -1,0 +1,60 @@
+@page "/register"
+@using BlazorCoffee.Models
+@using BlazorCoffee.Service
+@using System.ComponentModel.DataAnnotations
+
+@rendermode InteractiveServer
+@inject NavigationManager NavigationManager
+@inject AuthService AuthService
+
+<PageTitle>Register</PageTitle>
+
+<div class="container" style="max-width:400px; margin:auto; padding-top:2rem;">
+    <h3 class="text-center mb-3">Register</h3>
+
+    <EditForm Model="newUser" OnValidSubmit="AddUser">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-2">
+            <label>Username</label>
+            <InputText @bind-Value="newUser.UserName" class="form-control" placeholder="Enter username" />
+            <ValidationMessage For="@(() => newUser.UserName)" />
+        </div>
+
+        <div class="mb-2">
+            <label>Email</label>
+            <InputText @bind-Value="newUser.Email" type="email" class="form-control" placeholder="Enter email" />
+            <ValidationMessage For="@(() => newUser.Email)" />
+        </div>
+
+        <div class="mb-2">
+            <label>Password</label>
+            <InputText @bind-Value="newUser.Password" type="password" class="form-control"
+                placeholder="Enter password" />
+            <ValidationMessage For="@(() => newUser.Password)" />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Register</button>
+    </EditForm>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="alert alert-success mt-3">@message</div>
+    }
+</div>
+
+@code {
+    private Auth newUser = new Auth();
+    private string? message;
+
+    private async Task AddUser()
+    {
+        await AuthService.AddAuthAsync(newUser);
+        message = "User registered successfully! Redirecting to login...";
+        newUser = new Auth();
+
+        await Task.Delay(1500); // Give user time to see message
+        NavigationManager.NavigateTo("/login");
+    }
+}

@@ -1,0 +1,56 @@
+@page "/login"
+@using BlazorCoffee.Models
+@using BlazorCoffee.Service
+@rendermode InteractiveServer
+@inject NavigationManager NavigationManager
+
+<PageTitle>Login</PageTitle>
+
+<h3>Login</h3>
+
+<EditForm Model="loginModel" OnValidSubmit="HandleLogin">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-2">
+        <label>Email</label>
+        <InputText @bind-Value="loginModel.Email" type="email" class="form-control" placeholder="Enter email" />
+    </div>
+    <div class="mb-2">
+        <label>Password</label>
+        <InputText @bind-Value="loginModel.Password" type="password" class="form-control"
+            placeholder="Enter password" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Login</button>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info mt-2">@message</div>
+}
+
+@code {
+    private Auth loginModel = new Auth();
+    private string? message;
+
+    [Inject]
+    private AuthService authService { get; set; } = default!;
+
+    private async Task HandleLogin()
+    {
+        var user = await authService.AuthenticateAsync(loginModel.Email, loginModel.Password);
+
+        if (user != null)
+        {
+            message = "Login successful!";
+            NavigationManager.NavigateTo("/");
+        }
+        else
+        {
+            message = "Invalid email or password.";
+        }
+
+        loginModel = new Auth();
+    }
+}
